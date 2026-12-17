@@ -1,0 +1,8 @@
+name: "muse-digital-human"
+title: "Muse 数字人口播"
+description: "在 Muse 内用内置视频生成制作多段单人数字人口播：图锚定分段生成、逐字台词校验、本地 ASR 发音复核、接缝检查与区域 Lab 调色合成。"
+category: "Media"
+include_in_prompt: true
+skill_improvement:
+  managed: true
+  status: active
