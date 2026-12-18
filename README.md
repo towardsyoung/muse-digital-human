@@ -6,36 +6,23 @@
 
 ---
 
-## 一、怎么用（完整实操指南）
+## 一、怎么用（3 步上手）
 
-### 方式 A：在 Meta Muse（`https://muse.ai/`）里直接使用（推荐）
+### 第 1 步：把 Git 链接发给 Muse 一键安装
 
-#### 第 1 步：打包并安装 Skill 到 Muse
-
-先将本仓库下载并压缩为 `.zip`（只需包含 `SKILL.md`、`skill.yaml`、`references/`、`scripts/`）：
-
-```bash
-git clone https://github.com/towardsyoung/muse-digital-human.git
-zip -r muse-digital-human.zip muse-digital-human \
-  -x "*/.git/*" "*/docs/*" "*/__pycache__/*" "*/.DS_Store"
-```
-
-打开 [https://muse.ai/](https://muse.ai/)，在聊天输入框左侧点击 **`+`（附加文件）** 上传 `muse-digital-human.zip`，发送以下安装指令：
+打开 [https://muse.ai/](https://muse.ai/)，直接发送以下指令，让 Muse 自动拉取并安装：
 
 ```text
-请将附件 muse-digital-human.zip 解压并永久安装到你安全虚拟机的技能目录
-（优先放进你默认自动发现的 skills 目录，若无则放进 ~/workspace/skills/muse-digital-human/），
-并检查 python3、ffmpeg、ffprobe 与 scripts/koubo_tools.py 是否可正常运行。
-安装完成后汇报安装路径与自检结果。
+请从 https://github.com/towardsyoung/muse-digital-human 拉取并安装 muse-digital-human 这个 skill 到你的技能目录，检查 scripts/koubo_tools.py 是否可用，安装完成后告诉我结果。
 ```
 
-#### 第 2 步：每次做新视频，新建一个「旁聊」提交
+### 第 2 步：每次做新视频，新建一个「旁聊」提交
 
 为了避免不同项目素材互相污染，**每条口播项目建议单独开一个新旁聊**：
 
 1. 点击 `muse.ai` 左上角菜单 → **「新旁聊」**；
-2. 点击底部 **`+`** 上传您的 **人物场景定稿图**（例如 `master_frame.jpg`，可选附带参考音频/参考视频）；
-3. 发送类似下面这样的一段话即可触发全流程：
+2. 点击底部 **`+`** 上传您的 **人物场景定稿图**（可选附带参考音频或参考视频）；
+3. 发送指令与口播稿即可触发：
 
 ```text
 用 muse-digital-human 帮我做一条数字人口播视频，定稿图见附件，口播稿如下：
@@ -45,63 +32,38 @@ zip -r muse-digital-human.zip muse-digital-human \
 开发商 CI Games 的 CEO 说，头两天预购量是前作的两倍，中国直接六倍，八成二的玩家买了终极版……
 ```
 
-> **输入素材示例（单张「人物已在场景中」的定稿图）**：
+> **输入定稿图示例（单张「人物已在场景中」的定稿图）**：
 >
 > ![输入定稿图示例](docs/images/01-master-frame.jpg)
 
-#### 第 3 步：核对「生成前 6 项确认清单」，确认后再扣额度
+### 第 3 步：确认 6 项生成前清单，等待自动出片
 
-Skill 内置了**生成前硬确认关卡**——Muse 不会一上来盲目烧额度，而是先完成分镜拆分与 `validate-storyboard` 逐字校验，并向您展示以下 6 项清单：
+Skill 内置**生成前硬确认关卡**——Muse 会先完成分镜拆分与逐字校验，列出以下 6 项清单供您确认，**不会盲目烧额度**：
 
 1. 口播人物场景定稿图
 2. 7 维声音锁定块（有参考音频时会先用 `ffmpeg` 实测时长/基频/语速）
 3. 画幅比例（`16:9` / `9:16`）、姿态（`坐`/`站`）与景别
 4. 分镜表（每段原文台词、预估时长、总时长；整稿 ≤30s 可选一条成片，长稿默认推荐单段 10–18s）
 5. 每段完整提示词
-6. 额度预算（Muse 每条消息最多 6 条成功视频，默认优先规划 ≤4 段并留出至少 2 条修复余量）
+6. 额度预算（每条消息最多 6 条成功视频，默认优先规划 ≤4 段并留出至少 2 条修复余量）
 
-您回复 **「确认 / 开始生成」** 后，Muse 才会开始调用 `media.generate_video` 逐段生成。
-
-#### 第 4 步：自动生成、本地离线 ASR 发音复核与定向修复
-
-每生成完一段，Muse 会自动完成 **参数与尾帧静音检查 + 视觉抽帧核验 + 本地离线 `faster-whisper` 转录复核**：
-
-- 一旦发现数字或同音词疑似读错（例如实测中“八成二”被识别为“8x2”、“终极版”被识别为“中级版”），自动触发**拼音锁定修复重生成**（不改原稿一字）；
-- 若画质与发音均达标、仅结尾静默不足 0.5s，允许做 ≤5% 轻微调速并补齐尾帧静默，同时保留未处理原版 `raw.mp4`。
-
-> **实际运行截图（Muse 自动发现咬字瑕疵 → 拼音重生成修复 → 补齐 0.5s 静默并交付 14s 成品）**：
->
-> ![Muse 自动 ASR 复核纠错与成品交付实拍](docs/images/02-muse-delivery-asr.png)
-
-#### 第 5 步：跨段接缝核验 + 区域 Lab 调色无缝合成整片
-
-全部段落完成后，Muse 会用内置脚本自动检查每一处相邻接缝，输出左右并排对比图（左：上段末帧 / 右：下段首帧）：
-
-> **实际 `check-seam` 接缝核验输出（人物五官、服装、桌面手办与背景坐标严丝合缝）**：
->
-> ![跨段接缝左右对比实测图](docs/images/03-seam-check.jpg)
->
-> ```json
-> {
->   "verdict": "minor_color_shift",
->   "advice": "构图连续但存在轻微色温/亮度偏移，建议合成时保持区域 Lab 色彩匹配开启。",
->   "metrics": { "rgb_mae": 7.17, "edge_diff": 8.85, "lab_delta_e": 5.15 }
-> }
-> ```
-
-确认无构图跳变后，自动运行 `concat` 以第 1 段为基准做**区域 Lab 3D LUT 色彩匹配**、统一 48kHz 音频并做 15ms 接缝微淡入淡出，最终直接交付一条完整成片 `final.mp4`（点击视频卡片右侧 **`··· → 保存`** 即可下载到本地）。
+回复 **「确认 / 开始生成」** 后，Muse 会在云端自动完成分段生成、本地离线 ASR 发音复核与纠错、跨段接缝核验及区域 Lab 调色合成，最终交付完整成片 `final.mp4`（点击视频右侧 **`··· → 保存`** 即可下载）。
 
 ---
 
-### 方式 B：安装到 Antigravity / Claude Code / Codex 等 Agent
+## 二、实际运行效果截图
 
-```bash
-git clone https://github.com/towardsyoung/muse-digital-human.git ~/.agents/skills/muse-digital-human
-```
+**1. Muse 自动 ASR 复核纠错与成品交付**（识别出「八成二/终极版」疑似咬字瑕疵后自动拼音重生成修复，并补齐 0.5s 静默收口）：
+
+![Muse 自动 ASR 复核纠错与成品交付实拍](docs/images/02-muse-delivery-asr.png)
+
+**2. 跨段接缝左右对比实测**（左：第 1 段末帧 / 右：第 2 段首帧，构图、人物与桌面手办严丝合缝，轻度色差由区域 Lab 3D LUT 自动拉齐）：
+
+![跨段接缝左右对比实测图](docs/images/03-seam-check.jpg)
 
 ---
 
-## 二、为什么用这个 Skill（对比直接让 Muse 生成）
+## 三、为什么用这个 Skill（对比直接让 Muse 生成）
 
 | 维度 | 直接在 Muse 里聊天生成 | 使用 `muse-digital-human` Skill |
 |---|---|---|
@@ -114,7 +76,7 @@ git clone https://github.com/towardsyoung/muse-digital-human.git ~/.agents/skill
 
 ---
 
-## 三、配套脚本 `scripts/koubo_tools.py` 速查
+## 四、配套脚本 `scripts/koubo_tools.py` 速查
 
 纯 Python 标准库零第三方依赖，仅需 `python3`（3.9+）与 `ffmpeg` / `ffprobe`：
 
@@ -135,7 +97,7 @@ python3 scripts/koubo_tools.py concat final.mp4 shots/01/video.mp4 shots/02/vide
 
 ---
 
-## 四、目录结构
+## 五、目录结构与适用边界
 
 ```text
 muse-digital-human/
@@ -149,10 +111,6 @@ muse-digital-human/
 └── scripts/
     └── koubo_tools.py                # 零第三方依赖配套工具（校验/质检/接缝/Lab调色合成）
 ```
-
----
-
-## 五、适用边界
 
 - **适用**：单人固定机位数字人口播（新闻速递、知识科普、IP 观点、产品讲解等）。
 - **不适用**：多角色短剧分镜、空镜混剪、纯文生图或无人物出镜的配音解说视频。
