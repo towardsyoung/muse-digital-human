@@ -331,7 +331,7 @@ def write_color_cube(path: str, target: Dict[str, Lab], corrections: Dict[str, L
 
 
 def allowed_durations(mode: str, model: str) -> Tuple[List[int], str]:
-    return list(range(4, 31)), "4-30s（Muse Video 单段 4-30s，推荐 10-18s）"
+    return list(range(4, 31)), "4-30s（Muse Video 单段 4-30s，少段数优先，推荐 15-25s）"
 
 
 def cmd_validate_storyboard(args: argparse.Namespace) -> int:
